@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Smart Calculator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="calculator">
+    <div class="display" id="display">0</div>
+    <div class="buttons">
+      <button onclick="clearDisplay()" class="clear">C</button>
+      <button onclick="backspace()" class="backspace">⌫</button>
+      <button onclick="appendValue('%')" class="operator">%</button>
+      <button onclick="appendValue('/')" class="operator">÷</button>
+
+      <button onclick="appendValue('7')">7</button>
+      <button onclick="appendValue('8')">8</button>
+      <button onclick="appendValue('9')">9</button>
+      <button onclick="appendValue('*')" class="operator">×</button>
+
+      <button onclick="appendValue('4')">4</button>
+      <button onclick="appendValue('5')">5</button>
+      <button onclick="appendValue('6')">6</button>
+      <button onclick="appendValue('-')" class="operator">−</button>
+
+      <button onclick="appendValue('1')">1</button>
+      <button onclick="appendValue('2')">2</button>
+      <button onclick="appendValue('3')">3</button>
+      <button onclick="appendValue('+')" class="operator">+</button>
+
+      <button onclick="appendValue('0')" class="zero">0</button>
+      <button onclick="appendValue('.')">.</button>
+      <button onclick="calculate()" class="equal">=</button>
+    </div>
+  </div>
+
+  <script>
+    const display = document.getElementById('display');
+    const operators = ['+', '-', '*', '/']; // ❌ '%' hata diya
+
+    function appendValue(val) {
+      const current = display.innerText;
+      const lastChar = current.slice(-1);
+
+      if (current === '0' && operators.includes(val)) return;
+
+      if (current === '0' && val !== '.' && !operators.includes(val)) {
+        display.innerText = val;
+        return;
+      }
+
+      if (operators.includes(val)) {
+        if (operators.includes(lastChar)) {
+          display.innerText = current.slice(0, -1) + val;
+          return;
+        }
+      }
+
+      if (val === '.') {
+        let parts = current.split(/[\+\-\*\/]/);
+        let lastPart = parts[parts.length - 1];
+        if (lastPart.includes('.')) return;
+      }
+
+      display.innerText += val;
+    }
+
+    function clearDisplay() {
+      display.innerText = '0';
+    }
+
+    function backspace() {
+      let current = display.innerText;
+      if (current.length <= 1 || current === '0') {
+        display.innerText = '0';
+      } else {
+        display.innerText = current.slice(0, -1);
+      }
+    }
+
+    function calculate() {
+      let expression = display.innerText;
+      const lastChar = expression.slice(-1);
+      if (operators.includes(lastChar)) return;
+
+      try {
+        // Handle "100+10%" → "100+(100*10/100)"
+        expression = expression.replace(/(\d+(?:\.\d+)?)([+\-])(\d+(?:\.\d+)?)%/g,
+          (_, num1, operator, percent) => `${num1}${operator}(${num1}*${percent}/100)`
+        );
+
+        // Handle "50*10%" or "50/10%"
+        expression = expression.replace(/(\d+(?:\.\d+)?)([*\/])(\d+(?:\.\d+)?)%/g,
+          (_, num1, operator, percent) => {
+            if (operator === '*') return `${num1}*(${percent}/100)`;
+            if (operator === '/') return `${num1}/(${percent}/100)`;
+          }
+        );
+
+        // Handle standalone "25%" → "(25/100)"
+        expression = expression.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+
+        const result = Function('"use strict"; return (' + expression + ')')();
+        display.innerText = Number.isFinite(result) ? parseFloat(result.toFixed(10)) : '0';
+      } catch (e) {
+        display.innerText = '0';
+      }
+    }
+
+    // Keyboard support
+    document.addEventListener('keydown', (e) => {
+      const key = e.key;
+
+      if (!isNaN(key) || ['+', '-', '*', '/', '.', '%'].includes(key)) {
+        appendValue(key);
+      } else if (key === 'Enter') {
+        calculate();
+      } else if (key === 'Backspace') {
+        backspace();
+      } else if (key === 'Escape') {
+        clearDisplay();
+      }
+    });
+  </script>
+</body>
+</html>
