@@ -1,5 +1,5 @@
  Tech Stack:HTML, CSS, JavaScript, DOM Manipulation, Event Listeners
-• Features:
+• Features: 
 • Built a fully functional calculator web app that performs basic arithmetic operations like addition, subtraction, multiplication, and division.
 • Implemented real-time calculations where the result updates instantly as users input numbers and operators.
 • Used JavaScript event listeners to handle button clicks and dynamically update the display.
